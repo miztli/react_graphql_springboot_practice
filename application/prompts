@@ -1,0 +1,36 @@
+### ReactJs + NodeJs + GraphQl + Sprigboot practice
+
+Goal: Build a small sample application
+
+BE Requirements:
+	- Create a springboot application with the latest springboot stable version
+	- Include modules: spring-boot-starter-data-jpa, spring-boot-starter-web, spring-boot-starter-test
+	- Include only any extra necessary spring modules
+	- Add in-memory DB: you can use H2 DB
+	- Add a new Product entity to be stored in DB, include fields: id(autoincrement, long), name(string), price(float)
+	- When stating the application create 10 sample products: you can use shoes as samples
+	- Add 3 rest APIs:
+		- Base path: /products
+		- Add product: return 201 when product is created succesfully
+		- Fetch product by id
+		- Fetch all products
+	- Include a postman collection to try the APIs
+
+FE Requirements: 
+- Build a website with 2 pages:
+	- Home Page
+	- Product Page
+	- Build the app using the latest stable versions of: node.js and react.js
+
+- Home Page requirements: 
+	- Add a header and a footer
+	- In header add title: My react test app
+	- Add a content div to display a product image with a link to navigate to the product page
+	- In footer add few sample links 
+
+- Product Page requirements:
+	- Add the same header and footer as the Home Page
+	- Add a content div section such as in Home Page
+	- In the content div display product details coming from a response from API GET http://localhost:8080/product/1
+
+Finally, include README file for starting both projects.
