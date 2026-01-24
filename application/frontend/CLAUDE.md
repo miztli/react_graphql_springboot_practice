@@ -69,3 +69,4 @@ The frontend expects a Spring Boot backend API:
 - The application currently only fetches product ID 1 (not dynamic)
 - No authentication or user management implemented
 - No form validation or input sanitization implemented yet
+- When a new page is added, ask if a new navigation link should be created in Header
