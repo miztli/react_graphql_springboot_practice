@@ -6,6 +6,17 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
+/*Refers to Link elements*/
+.header a {
+  text-decoration: none;
+  color: white;
+  cursor: pointer;
+}
+
+.header a:hover {
+  opacity: 0.8;
+}
+
 .header h1 {
   margin: 0;
   font-size: 2rem;
