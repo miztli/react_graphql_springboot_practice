@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import './ProductPage.css';
 
 function ProductPage() {
+  const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:8080/products/1')
+    const productId = id || '1';
+    fetch(`http://localhost:8080/products/${productId}`)
       .then(response => {
         if (!response.ok) {
           throw new Error('Failed to fetch product');
@@ -24,7 +27,7 @@ function ProductPage() {
         setError(err.message);
         setLoading(false);
       });
-  }, []);
+  }, [id]);
 
   return (
     <div className="page-container">

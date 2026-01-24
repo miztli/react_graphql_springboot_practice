@@ -4,7 +4,7 @@ import './Header.css';
 
 const navItems = [
   { path: '/', label: 'Home' },
-  { path: '/product', label: 'Product' }
+  { path: '/products', label: 'Products' }
 ];
 
 function Header() {
