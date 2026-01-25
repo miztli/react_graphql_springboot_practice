@@ -1,7 +1,109 @@
-.products-container {
-  text-align: center;
+.page-content-wrapper {
+  display: flex;
+  gap: 30px;
   max-width: 1200px;
   margin: 0 auto;
+  align-items: flex-start;
+}
+
+.form-container {
+  flex: 0 0 400px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  padding: 30px;
+}
+
+.form-container h2 {
+  color: #282c34;
+  margin-bottom: 25px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  color: #282c34;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #4A90E2;
+}
+
+.form-group input.error-input {
+  border-color: #d32f2f;
+}
+
+.field-error {
+  display: block;
+  color: #d32f2f;
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+form button {
+  width: 100%;
+  padding: 12px;
+  background-color: #4A90E2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+}
+
+form button:hover:not(:disabled) {
+  background-color: #357ABD;
+}
+
+form button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.success-message {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 12px;
+  border-radius: 4px;
+  margin-top: 15px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.submit-error {
+  background-color: #ffebee;
+  color: #d32f2f;
+  padding: 12px;
+  border-radius: 4px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.products-container {
+  flex: 1;
+  text-align: center;
 }
 
 .products-container h2 {
@@ -82,6 +184,15 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
+  .page-content-wrapper {
+    flex-direction: column;
+  }
+
+  .form-container {
+    flex: 1;
+    width: 100%;
+  }
+
   .products-grid {
     grid-template-columns: 1fr;
     padding: 10px;

@@ -8,9 +8,15 @@ function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [formData, setFormData] = useState({ name: '', price: '' });
+  const [formErrors, setFormErrors] = useState({ name: '', price: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  useEffect(() => {
+  const fetchProducts = () => {
     console.log('Fetching products from API');
+    setLoading(true);
     fetch('http://localhost:8080/products')
       .then(response => {
         if (!response.ok) {
@@ -26,38 +32,160 @@ function ProductsPage() {
         setError(err.message);
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchProducts();
   }, []);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    setFormErrors({ ...formErrors, [name]: '' });
+    setSubmitError('');
+    setSubmitSuccess(false);
+  };
+
+  const validateForm = () => {
+    const errors = { name: '', price: '' };
+    let isValid = true;
+
+    if (!formData.name.trim()) {
+      errors.name = 'Product name is required';
+      isValid = false;
+    }
+
+    if (!formData.price.trim()) {
+      errors.price = 'Price is required';
+      isValid = false;
+    } else if (Number.parseFloat(formData.price) <= 0) {
+      errors.price = 'Price must be greater than 0';
+      isValid = false;
+    }
+
+    setFormErrors(errors);
+    return isValid;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError('');
+    setSubmitSuccess(false);
+
+    fetch('http://localhost:8080/products', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: formData.name,
+        price: Number.parseFloat(formData.price)
+      })
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to create product');
+        }
+        return response.json();
+      })
+      .then(() => {
+        setFormData({ name: '', price: '' });
+        setSubmitSuccess(true);
+        setSubmitting(false);
+        fetchProducts();
+      })
+      .catch(err => {
+        setSubmitError(err.message);
+        setSubmitting(false);
+      });
+  };
 
   return (
     <div className="page-container">
       <Header />
       <main className="content">
-        <div className="products-container">
-          <h2>Products</h2>
-          {loading && <p className="loading">Loading products...</p>}
-          {error && <p className="error">Error: {error}</p>}
-          {products.length > 0 && (
-            <div className="products-grid">
-              {products.map(product => (
-                <Link
-                  key={product.id}
-                  to={`/product/${product.id}`}
-                  className="product-item"
-                >
-                  <div className="product-content">
-                    <h3>{product.name}</h3>
-                    <div className="product-meta">
-                      <span className="product-id">ID: {product.id}</span>
-                      <span className="product-price">${product.price.toFixed(2)}</span>
+        <div className="page-content-wrapper">
+          <div className="form-container">
+            <h2>Add New Product</h2>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label htmlFor="name">Product Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  className={formErrors.name ? 'error-input' : ''}
+                />
+                {formErrors.name && (
+                  <span className="field-error">{formErrors.name}</span>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="price">Price</label>
+                <input
+                  type="number"
+                  id="price"
+                  name="price"
+                  step="0.01"
+                  min="0"
+                  value={formData.price}
+                  onChange={handleInputChange}
+                  className={formErrors.price ? 'error-input' : ''}
+                />
+                {formErrors.price && (
+                  <span className="field-error">{formErrors.price}</span>
+                )}
+              </div>
+
+              <button type="submit" disabled={submitting}>
+                {submitting ? 'Creating...' : 'Create Product'}
+              </button>
+
+              {submitSuccess && (
+                <div className="success-message">Product created successfully!</div>
+              )}
+              {submitError && (
+                <div className="submit-error">Error: {submitError}</div>
+              )}
+            </form>
+          </div>
+
+          <div className="products-container">
+            <h2>Products</h2>
+            {loading && <p className="loading">Loading products...</p>}
+            {error && <p className="error">Error: {error}</p>}
+            {products.length > 0 && (
+              <div className="products-grid">
+                {products.map(product => (
+                  <Link
+                    key={product.id}
+                    to={`/product/${product.id}`}
+                    className="product-item"
+                  >
+                    <div className="product-content">
+                      <h3>{product.name}</h3>
+                      <div className="product-meta">
+                        <span className="product-id">ID: {product.id}</span>
+                        <span className="product-price">${product.price.toFixed(2)}</span>
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-          {!loading && !error && products.length === 0 && (
-            <p className="no-products">No products available.</p>
-          )}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {!loading && !error && products.length === 0 && (
+              <p className="no-products">No products available.</p>
+            )}
+          </div>
         </div>
       </main>
       <Footer />
