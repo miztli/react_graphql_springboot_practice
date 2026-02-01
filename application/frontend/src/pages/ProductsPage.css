@@ -128,6 +128,7 @@ form button:disabled {
   color: inherit;
   transition: all 0.3s ease;
   cursor: pointer;
+  position: relative;
 }
 
 .product-item:hover {
@@ -180,6 +181,42 @@ form button:disabled {
   color: #666;
   font-style: italic;
   margin-top: 40px;
+}
+
+.delete-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.delete-button svg {
+  width: 20px;
+  height: 20px;
+  color: #666;
+  transition: color 0.2s ease;
+}
+
+.delete-button:hover {
+  background-color: #ffebee;
+}
+
+.delete-button:hover svg {
+  color: #d32f2f;
+}
+
+.delete-button:active {
+  transform: scale(0.95);
 }
 
 /* Responsive design */

@@ -106,6 +106,24 @@ function ProductsPage() {
       });
   };
 
+  const handleDelete = (e, productId) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    fetch(`http://localhost:8080/products/${productId}`, {
+      method: 'DELETE',
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to delete product');
+        }
+        fetchProducts();
+      })
+      .catch(err => {
+        alert(`Error: ${err.message}`);
+      });
+  };
+
   return (
     <div className="page-container">
       <Header />
@@ -164,7 +182,7 @@ function ProductsPage() {
             {loading && <p className="loading">Loading products...</p>}
             {error && <p className="error">Error: {error}</p>}
             {products.length > 0 && (
-              <div className="products-grid">
+              <div id="products-grid" className="products-grid">
                 {products.map(product => (
                   <Link
                     key={product.id}
@@ -178,6 +196,26 @@ function ProductsPage() {
                         <span className="product-price">${product.price.toFixed(2)}</span>
                       </div>
                     </div>
+                    <button
+                      className="delete-button"
+                      onClick={(e) => handleDelete(e, product.id)}
+                      aria-label="Delete product"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                      </svg>
+                    </button>
                   </Link>
                 ))}
               </div>
