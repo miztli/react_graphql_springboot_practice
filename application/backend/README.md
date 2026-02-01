@@ -1,6 +1,6 @@
 # Product API - Spring Boot Backend
 
-A RESTful API built with Spring Boot for managing products.
+A REST and GraphQL API built with Spring Boot for managing products.
 
 ## Technologies Used
 
@@ -11,6 +11,7 @@ A RESTful API built with Spring Boot for managing products.
 - **Dependencies**:
   - spring-boot-starter-data-jpa
   - spring-boot-starter-web
+  - spring-boot-starter-graphql
   - spring-boot-starter-test
   - H2 Database
   - Lombok
@@ -18,6 +19,7 @@ A RESTful API built with Spring Boot for managing products.
 ## Features
 
 - RESTful API endpoints for product management
+- GraphQL API with GraphiQL interface
 - In-memory H2 database
 - Pre-loaded with 10 sample shoe products
 - CORS enabled for frontend integration
@@ -31,6 +33,92 @@ A RESTful API built with Spring Boot for managing products.
 | GET | `/products` | Fetch all products | 200 OK |
 | GET | `/products/{id}` | Fetch product by ID | 200 OK / 404 Not Found |
 | POST | `/products` | Create a new product | 201 Created |
+| DELETE | `/products/{id}` | Delete a product by ID | 204 No Content |
+
+## GraphQL API
+
+### GraphQL Endpoint: `http://localhost:8080/graphql`
+### GraphiQL Interface: `http://localhost:8080/graphiql`
+
+The GraphQL API provides an alternative way to interact with the product data. You can use the GraphiQL interface (interactive GraphQL IDE) to explore and test queries.
+
+### GraphQL Schema
+
+**Types:**
+```graphql
+type Product {
+    id: ID!
+    name: String!
+    price: Float!
+}
+
+input ProductInput {
+    name: String!
+    price: Float!
+}
+```
+
+**Available Operations:**
+
+#### Queries
+
+**Get all products:**
+```graphql
+query {
+  products {
+    id
+    name
+    price
+  }
+}
+```
+
+**Get product by ID:**
+```graphql
+query {
+  product(id: 1) {
+    id
+    name
+    price
+  }
+}
+```
+
+#### Mutations
+
+**Create a new product:**
+```graphql
+mutation {
+  createProduct(input: {name: "Jordan Air 1", price: 149.99}) {
+    id
+    name
+    price
+  }
+}
+```
+
+**Delete a product:**
+```graphql
+mutation {
+  deleteProduct(id: 1)
+}
+```
+
+### Testing GraphQL with cURL
+
+**Query all products:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ products { id name price } }"}'
+```
+
+**Create a product:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"mutation { createProduct(input: {name: \"Test Product\", price: 29.99}) { id name price } }"}'
+```
 
 ## Getting Started
 
@@ -89,6 +177,11 @@ curl -X POST http://localhost:8080/products \
   -d '{"name":"Jordan Air 1","price":149.99}'
 ```
 
+**Delete Product:**
+```bash
+curl -X DELETE http://localhost:8080/products/1
+```
+
 ## Project Structure
 
 ```
@@ -99,15 +192,23 @@ backend/
 │   │   │   ├── config/
 │   │   │   │   └── DataLoader.java
 │   │   │   ├── controller/
-│   │   │   │   └── ProductController.java
+│   │   │   │   ├── ProductController.java
+│   │   │   │   └── ProductGraphQLController.java
+│   │   │   ├── dto/
+│   │   │   │   └── graphl/
+│   │   │   │       └── ProductInput.java
 │   │   │   ├── entity/
 │   │   │   │   └── Product.java
+│   │   │   ├── facade/
+│   │   │   │   └── ProductFacade.java
 │   │   │   ├── repository/
 │   │   │   │   └── ProductRepository.java
 │   │   │   ├── service/
 │   │   │   │   └── ProductService.java
 │   │   │   └── ProductApiApplication.java
 │   │   └── resources/
+│   │       ├── graphql/
+│   │       │   └── schema.graphqls
 │   │       └── application.properties
 │   └── test/
 ├── pom.xml

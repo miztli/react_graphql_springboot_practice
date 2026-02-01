@@ -1,2 +1,5 @@
 # idea
 .idea/
+
+# compiled sources
+target/
