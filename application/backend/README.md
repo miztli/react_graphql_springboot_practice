@@ -56,6 +56,16 @@ input ProductInput {
     name: String!
     price: Float!
 }
+
+type ProductFactory {
+    id: ID!
+    name: String!
+    products: [Product!]
+}
+
+input ProductFactoryInput {
+    name: String!
+}
 ```
 
 **Available Operations:**
@@ -80,6 +90,9 @@ query {
     id
     name
     price
+    factory {
+      name
+    }
   }
 }
 ```
@@ -104,6 +117,53 @@ mutation {
 }
 ```
 
+**Get all factories:**
+```graphql
+query {
+  factories {
+    id
+    name
+    products {
+      id
+      name
+      price
+    }
+  }
+}
+```
+
+**Get factory by ID:**
+```graphql
+query {
+  factory(id: 1) {
+    id
+    name
+    products {
+      id
+      name
+      price
+    }
+  }
+}
+```
+
+**Create a new factory:**
+```graphql
+mutation {
+  createFactory(input: {name: "Nike Factory"}) {
+    id
+    name
+  }
+}
+```
+
+**Delete a factory:**
+```graphql
+mutation {
+  deleteFactory(id: 1)
+}
+```
+
 ### Testing GraphQL with cURL
 
 **Query all products:**
@@ -118,6 +178,34 @@ curl -X POST http://localhost:8080/graphql \
 curl -X POST http://localhost:8080/graphql \
   -H "Content-Type: application/json" \
   -d '{"query":"mutation { createProduct(input: {name: \"Test Product\", price: 29.99}) { id name price } }"}'
+```
+
+**Query all factories:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ factories { id name products { id name price } } }"}'
+```
+
+**Query factory by ID:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ factory(id: 1) { id name products { id name price } } }"}'
+```
+
+**Create a factory:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"mutation { createFactory(input: {name: \"Nike Factory\"}) { id name } }"}'
+```
+
+**Delete a factory:**
+```bash
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"mutation { deleteFactory(id: 1) }"}'
 ```
 
 ## Getting Started
@@ -193,18 +281,25 @@ backend/
 │   │   │   │   └── DataLoader.java
 │   │   │   ├── controller/
 │   │   │   │   ├── ProductController.java
-│   │   │   │   └── ProductGraphQLController.java
+│   │   │   │   ├── ProductGraphQLController.java
+│   │   │   │   ├── ProductFactoryController.java
+│   │   │   │   └── ProductFactoryGraphQLController.java
 │   │   │   ├── dto/
 │   │   │   │   └── graphl/
-│   │   │   │       └── ProductInput.java
+│   │   │   │       ├── ProductInput.java
+│   │   │   │       └── ProductFactoryInput.java
 │   │   │   ├── entity/
-│   │   │   │   └── Product.java
+│   │   │   │   ├── Product.java
+│   │   │   │   └── ProductFactory.java
 │   │   │   ├── facade/
-│   │   │   │   └── ProductFacade.java
+│   │   │   │   ├── ProductFacade.java
+│   │   │   │   └── ProductFactoryFacade.java
 │   │   │   ├── repository/
-│   │   │   │   └── ProductRepository.java
+│   │   │   │   ├── ProductRepository.java
+│   │   │   │   └── ProductFactoryRepository.java
 │   │   │   ├── service/
-│   │   │   │   └── ProductService.java
+│   │   │   │   ├── ProductService.java
+│   │   │   │   └── ProductFactoryService.java
 │   │   │   └── ProductApiApplication.java
 │   │   └── resources/
 │   │       ├── graphql/

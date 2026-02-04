@@ -1,5 +1,6 @@
 package com.example.productapi.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,4 +22,9 @@ public class Product {
 
     @Column(nullable = false)
     private Float price;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id")
+    @JsonBackReference
+    private ProductFactory factory;
 }

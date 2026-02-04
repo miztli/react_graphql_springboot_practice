@@ -1,7 +1,14 @@
+type ProductFactory {
+    id: ID!
+    name: String!
+    products: [Product!]
+}
+
 type Product {
     id: ID!
     name: String!
     price: Float!
+    factory: ProductFactory
 }
 
 input ProductInput {
@@ -9,12 +16,20 @@ input ProductInput {
     price: Float!
 }
 
+input ProductFactoryInput {
+    name: String!
+}
+
 type Query {
     products: [Product!]!
     product(id: ID!): Product
+    factories: [ProductFactory!]!
+    factory(id: ID!): ProductFactory
 }
 
 type Mutation {
     createProduct(input: ProductInput!): Product!
     deleteProduct(id: ID!): Boolean!
+    createFactory(input: ProductFactoryInput!): ProductFactory!
+    deleteFactory(id: ID!): Boolean!
 }
