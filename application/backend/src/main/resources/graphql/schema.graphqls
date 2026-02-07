@@ -14,6 +14,7 @@ type Product {
 input ProductInput {
     name: String!
     price: Float!
+    factoryId: ID!
 }
 
 input ProductFactoryInput {

@@ -6,4 +6,5 @@ import lombok.Data;
 public class ProductInput {
   private String name;
   private Float price;
+  private Long factoryId;
 }

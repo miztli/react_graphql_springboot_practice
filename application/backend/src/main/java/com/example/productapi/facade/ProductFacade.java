@@ -18,7 +18,7 @@ public class ProductFacade {
         Product product = new Product();
         product.setName(input.getName());
         product.setPrice(input.getPrice());
-        return productService.createProduct(product);
+        return productService.createProduct(product, input.getFactoryId());
     }
 
     public Optional<Product> getProductById(Long id) {

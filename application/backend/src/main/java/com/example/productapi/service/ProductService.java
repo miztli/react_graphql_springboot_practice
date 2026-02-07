@@ -14,7 +14,15 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
+    private final ProductFactoryService productFactoryService;
+
     public Product createProduct(Product product) {
+        return productRepository.save(product);
+    }
+
+    public Product createProduct(Product product, Long factoryId) {
+        final var optFactory = productFactoryService.getFactoryById(factoryId);
+        optFactory.ifPresent(product::setFactory);
         return productRepository.save(product);
     }
 

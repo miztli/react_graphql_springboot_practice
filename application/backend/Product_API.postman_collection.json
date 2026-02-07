@@ -171,7 +171,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"query\": \"mutation { createProduct(input: {name: \\\"Jordan Air 1\\\", price: 149.99}) { id name price } }\"\n}"
+					"raw": "{\n    \"query\": \"mutation { createProduct(input: {name: \\\"Jordan Air 1\\\", price: 149.99, factoryId: 1}) { id name price factory {id name} } }\"\n}"
 				},
 				"url": {
 					"raw": "http://localhost:8080/graphql",
