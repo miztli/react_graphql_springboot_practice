@@ -1,33 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useParams } from 'react-router-dom';
+import { useQuery } from '@apollo/client/react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { GET_PRODUCT } from '../graphql/queries';
 import './ProductPage.css';
 
 function ProductPage() {
   const { id } = useParams();
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const productId = id || '1';
 
-  useEffect(() => {
-    const productId = id || '1';
-    fetch(`http://localhost:8080/products/${productId}`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch product');
-        }
-        return response.json();
-      })
-      .then(data => {
-        setProduct(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, [id]);
+  const { loading, error, data } = useQuery(GET_PRODUCT, {
+    variables: { id: productId },
+  });
+
+  const product = data?.product;
 
   return (
     <div className="page-container">
@@ -36,7 +23,7 @@ function ProductPage() {
         <div className="product-details">
           <h2>Product Details</h2>
           {loading && <p className="loading">Loading product...</p>}
-          {error && <p className="error">Error: {error}</p>}
+          {error && <p className="error">Error: {error.message}</p>}
           {product && (
             <div className="product-card">
               <div className="product-info">

@@ -1,42 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery, useMutation } from '@apollo/client/react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { GET_PRODUCTS, GET_FACTORIES } from '../graphql/queries';
+import { CREATE_PRODUCT, DELETE_PRODUCT } from '../graphql/mutations';
 import './ProductsPage.css';
 
 function ProductsPage() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [formData, setFormData] = useState({ name: '', price: '' });
-  const [formErrors, setFormErrors] = useState({ name: '', price: '' });
-  const [submitting, setSubmitting] = useState(false);
+  const [formData, setFormData] = useState({ name: '', price: '', factoryId: '' });
+  const [formErrors, setFormErrors] = useState({ name: '', price: '', factoryId: '' });
   const [submitError, setSubmitError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  const fetchProducts = () => {
-    console.log('Fetching products from API');
-    setLoading(true);
-    fetch('http://localhost:8080/products')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch products');
-        }
-        return response.json();
-      })
-      .then(data => {
-        setProducts(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
-  };
+  const { loading, error, data } = useQuery(GET_PRODUCTS);
+  const { loading: factoriesLoading, data: factoriesData } = useQuery(GET_FACTORIES);
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+  const [createProduct, { loading: submitting }] = useMutation(CREATE_PRODUCT, {
+    refetchQueries: [{ query: GET_PRODUCTS }],
+  });
+
+  const [deleteProduct] = useMutation(DELETE_PRODUCT, {
+    refetchQueries: [{ query: GET_PRODUCTS }],
+  });
+
+  const products = data?.products || [];
+  const factories = factoriesData?.factories || [];
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -47,7 +36,7 @@ function ProductsPage() {
   };
 
   const validateForm = () => {
-    const errors = { name: '', price: '' };
+    const errors = { name: '', price: '', factoryId: '' };
     let isValid = true;
 
     if (!formData.name.trim()) {
@@ -63,65 +52,54 @@ function ProductsPage() {
       isValid = false;
     }
 
+    if (!formData.factoryId) {
+      errors.factoryId = 'Factory is required';
+      isValid = false;
+    }
+
     setFormErrors(errors);
     return isValid;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
       return;
     }
 
-    setSubmitting(true);
     setSubmitError('');
     setSubmitSuccess(false);
 
-    fetch('http://localhost:8080/products', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: formData.name,
-        price: Number.parseFloat(formData.price)
-      })
-    })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to create product');
-        }
-        return response.json();
-      })
-      .then(() => {
-        setFormData({ name: '', price: '' });
-        setSubmitSuccess(true);
-        setSubmitting(false);
-        fetchProducts();
-      })
-      .catch(err => {
-        setSubmitError(err.message);
-        setSubmitting(false);
+    try {
+      await createProduct({
+        variables: {
+          input: {
+            name: formData.name,
+            price: Number.parseFloat(formData.price),
+            factoryId: formData.factoryId,
+          },
+        },
       });
+
+      setFormData({ name: '', price: '', factoryId: '' });
+      setSubmitSuccess(true);
+    } catch (err) {
+      setSubmitError(err.message);
+    }
   };
 
-  const handleDelete = (e, productId) => {
+  const handleDelete = async (e, productId) => {
     e.preventDefault();
     e.stopPropagation();
 
-    fetch(`http://localhost:8080/products/${productId}`, {
-      method: 'DELETE',
-    })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to delete product');
-        }
-        fetchProducts();
-      })
-      .catch(err => {
-        alert(`Error: ${err.message}`);
+    try {
+      await deleteProduct({
+        variables: { id: productId },
       });
+    } catch (err) {
+      alert(`Error: ${err.message}`);
+    }
   };
 
   return (
@@ -164,6 +142,28 @@ function ProductsPage() {
                 )}
               </div>
 
+              <div className="form-group">
+                <label htmlFor="factoryId">Factory</label>
+                <select
+                  id="factoryId"
+                  name="factoryId"
+                  value={formData.factoryId}
+                  onChange={handleInputChange}
+                  className={formErrors.factoryId ? 'error-input' : ''}
+                  disabled={factoriesLoading}
+                >
+                  <option value="">Select a factory</option>
+                  {factories.map(factory => (
+                    <option key={factory.id} value={factory.id}>
+                      {factory.name}
+                    </option>
+                  ))}
+                </select>
+                {formErrors.factoryId && (
+                  <span className="field-error">{formErrors.factoryId}</span>
+                )}
+              </div>
+
               <button type="submit" disabled={submitting}>
                 {submitting ? 'Creating...' : 'Create Product'}
               </button>
@@ -180,7 +180,7 @@ function ProductsPage() {
           <div className="products-container">
             <h2>Products</h2>
             {loading && <p className="loading">Loading products...</p>}
-            {error && <p className="error">Error: {error}</p>}
+            {error && <p className="error">Error: {error.message}</p>}
             {products.length > 0 && (
               <div id="products-grid" className="products-grid">
                 {products.map(product => (
@@ -195,6 +195,11 @@ function ProductsPage() {
                         <span className="product-id">ID: {product.id}</span>
                         <span className="product-price">${product.price.toFixed(2)}</span>
                       </div>
+                      {product.factory && (
+                        <div className="product-factory">
+                          Factory: {product.factory.name}
+                        </div>
+                      )}
                     </div>
                     <button
                       className="delete-button"
