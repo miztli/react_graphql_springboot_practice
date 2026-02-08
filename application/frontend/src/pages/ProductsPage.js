@@ -196,8 +196,10 @@ function ProductsPage() {
                         <span className="product-price">${product.price.toFixed(2)}</span>
                       </div>
                       {product.factory && (
-                        <div className="product-factory">
-                          Factory: {product.factory.name}
+                        <div className="factory-info">
+                          <span className="product-factory">
+                            Factory: {product.factory.name}
+                          </span>
                         </div>
                       )}
                     </div>

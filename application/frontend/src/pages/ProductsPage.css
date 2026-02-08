@@ -163,6 +163,15 @@ form button:disabled {
   font-weight: bold;
 }
 
+.product-factory {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.factory-info {
+  text-align: left;
+}
+
 .loading {
   color: #666;
   font-style: italic;
